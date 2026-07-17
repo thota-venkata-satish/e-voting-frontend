@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Voting System</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb}
+header{background:#173b7a;color:#fff;padding:18px;text-align:center}
+.container{max-width:1000px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card.selected{border:2px solid #1e88e5}
+button{background:#1e88e5;color:#fff;border:none;padding:10px 16px;border-radius:6px;cursor:pointer}
+button:disabled{background:#999}
+.bar{height:20px;background:#ddd;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#1e88e5}
+.top{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState}=React;
+
+const candidates=[
+{id:1,name:"Alice Johnson",party:"Progress Party"},
+{id:2,name:"Michael Smith",party:"Unity Front"},
+{id:3,name:"Sophia Lee",party:"Green Alliance"},
+{id:4,name:"David Brown",party:"People's Voice"}
+];
+
+function App(){
+ const [selected,setSelected]=useState(null);
+ const [votes,setVotes]=useState(candidates.map(c=>({...c,votes:0})));
+ const total=votes.reduce((a,b)=>a+b.votes,0);
+
+ function castVote(){
+   if(selected==null)return;
+   setVotes(votes.map(v=>v.id===selected?{...v,votes:v.votes+1}:v));
+   alert("Vote cast successfully!");
+   setSelected(null);
+ }
+
+ function resetElection(){
+   if(confirm("Reset all votes?")){
+      setVotes(votes.map(v=>({...v,votes:0})));
+   }
+ }
+
+ return(
+<div>
+<header>
+<h1>Online E-Voting System</h1>
+<p>React + HTML + CSS + JavaScript (Single File)</p>
+</header>
+
+<div className="container">
+<div className="top">
+<h2>Cast Your Vote</h2>
+<button onClick={resetElection}>Reset Election</button>
+</div>
+
+<div className="grid">
+{votes.map(c=>
+<div key={c.id}
+className={"card "+(selected===c.id?"selected":"")}
+onClick={()=>setSelected(c.id)}>
+<h3>{c.name}</h3>
+<p>{c.party}</p>
+<input type="radio" checked={selected===c.id} readOnly/>
+</div>)}
+</div>
+
+<br/>
+<button disabled={selected==null} onClick={castVote}>Cast Vote</button>
+
+<hr/>
+
+<h2>Live Results</h2>
+
+{votes.map(c=>{
+const percent=total?((c.votes/total)*100).toFixed(1):0;
+return(
+<div key={c.id} style={{marginBottom:"18px"}}>
+<div style={{display:"flex",justifyContent:"space-between"}}>
+<strong>{c.name}</strong>
+<span>{c.votes} votes ({percent}%)</span>
+</div>
+<div className="bar">
+<div className="fill" style={{width:percent+"%"}}></div>
+</div>
+</div>);
+})}
+
+<h3>Total Votes: {total}</h3>
+</div>
+</div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
